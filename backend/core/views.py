@@ -29,7 +29,7 @@ def health_check(request):
 def work_item(request):
     today = timezone.localdate()
     if request.method == "GET":
-        query_set = WorkItem.objects.filter(owner=request.user).order_by('-created_at').annotate(
+        query_set = WorkItem.objects.filter(owner=request.user).select_related('acumatica_case').order_by('-created_at').annotate(
             priority_order=Case(
                 When(priority='HI', then=Value(3)),
                 When(priority='ME', then=Value(2)),
@@ -96,7 +96,7 @@ def work_item(request):
             'previous': page.previous_page_number() if page.has_previous() else None
         }, status=status.HTTP_200_OK)
 
-    serializer = WorkItemSerializer(data=request.data)
+    serializer = WorkItemSerializer(data=request.data, context={'request': request})
     if serializer.is_valid():
         serializer.save(owner=request.user)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
@@ -114,7 +114,7 @@ class ItemPartialUpdateView(APIView):
                 {"error": "Item not found"}, status=status.HTTP_404_NOT_FOUND
             )
 
-        serializer = PatchWorkitemSerializer(item, data=request.data, partial=True)
+        serializer = PatchWorkitemSerializer(item, data=request.data, partial=True, context={'request': request})
         if serializer.is_valid():
             updated_item = serializer.save()
             serializer_full = WorkItemSerializer(updated_item)

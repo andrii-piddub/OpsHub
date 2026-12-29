@@ -145,7 +145,7 @@ function WorkItemPage({ handleErrors }: WorkItemPageProps) {
         <WorkItemsTable savingItemId={mutationManager.savingItemId}
           onSaveAction={mutationManager.handleSaveAction} onDeleteWorkItem={mutationManager.handleDeleteWorkItem} deletingItemId={mutationManager.deletingItemId}
           draft={draftManager.draft} startEditing={draftManager.startEditing} cancelEditing={draftManager.cancelEditing} updateDraft={draftManager.updateDraft} workItemListManager={workItemListManager}
-          priorities={priorities}
+          priorities={priorities} handleErrors = {handleErrors}
         />
       </div>
 

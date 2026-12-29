@@ -28,6 +28,7 @@ test('update draft', () => {
         draftPriority: 'ME',
         draftStatus: 'IP',
         draftDueDate: item.due_date,
+        draftAcumaticaCase: null,
     })
 })
 
@@ -46,6 +47,7 @@ test('partial update draft', () => {
         draftPriority: 'ME',
         draftStatus: 'IP',
         draftDueDate: item.due_date,
+        draftAcumaticaCase: null,
     })
 
 })
@@ -76,6 +78,7 @@ test('draft two items', () => {
         draftPriority: 'HI',
         draftStatus: 'OP',
         draftDueDate: null,
+        draftAcumaticaCase: null,
     })
 })
 

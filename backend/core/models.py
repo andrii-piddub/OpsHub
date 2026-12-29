@@ -1,6 +1,7 @@
 from django.db import models
 from accounts.models import User
 
+
 class WorkItem(models.Model):
   different_status = {'OP':'OPEN','IP':'IN_PROGRESS','DN':'DONE'}
   different_priorities={'LO':'Low','ME':'Medium','HI':'High'}
@@ -11,6 +12,7 @@ class WorkItem(models.Model):
   owner = models.ForeignKey(User, on_delete=models.CASCADE)
   created_at = models.DateTimeField(auto_now_add=True)
   due_date = models.DateField(blank=True, null=True)
+  acumatica_case = models.ForeignKey('acumatica.SupportCases', on_delete=models.SET_NULL, null=True, blank=True )
   
 
 

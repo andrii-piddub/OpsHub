@@ -1,5 +1,7 @@
-import type { useSupportCasesList } from "../hooks/useSupportCasesList"
+import type { useSupportCasesList } from "../hooks/useSupportCasesListFromDB"
+
 import { BUSINESS_TIME_ZONE } from "../utils/businessDate"
+
 
 const caseDateFormat = new Intl.DateTimeFormat('uk-UA', {
   timeZone: BUSINESS_TIME_ZONE,
@@ -24,22 +26,25 @@ export type SupportCasesPar = {
 
 
 export function SupportCases(props: SupportCasesPar) {
-  const { casses, casesLoading, casesErrors, setRefresh } = props.supportCasesManager
+  const { casses, casesLoading, casesErrors,  checkSupportCasses } = props.supportCasesManager
+  // const {setRefresh1}=props.supportCasesManagerInitial
   return (
     <div className="table-wrap support-cases-table-wrap">
       <div className="support-cases-toolbar">
         <button
           type="button"
           className="btn btn-save"
+          hidden = {casesLoading}
           disabled={casesLoading}
-          onClick={() => setRefresh(previous => previous + 1)}
+          onClick={checkSupportCasses}
         >
-          {casesLoading ? 'Syncing…' : 'Sync with Acumatica'}
+           Sync with Acumatica
         </button>
         <button
           type="button"
           // disabled={settingsManager.errorCode !== 'acumatica_auth_required'}
           onClick={() => { props.supportCasesManager.acumaticaConnect("supportcases") }}
+          hidden = {!casesLoading}
         >
           Connect to Acumatica
         </button>

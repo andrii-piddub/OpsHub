@@ -4,8 +4,43 @@ import json
 from datetime import timedelta
 from django.utils import timezone
 from accounts.models import User
+from acumatica.models import SupportCases
+from uuid import uuid4
 
 # Create your tests here.
+class WorkItemCaseTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='case-user', password='password')
+        self.other = User.objects.create_user(username='other', password='password')
+        self.case = SupportCases.objects.create(acumatica_uuid=uuid4(), case_id='C001', opshub_owner=self.user)
+        self.other_case = SupportCases.objects.create(acumatica_uuid=uuid4(), case_id='C002', opshub_owner=self.other)
+        self.item = WorkItem.objects.create(title='Task', owner=self.user)
+        self.client.force_login(self.user)
+
+    def patch_case(self, value):
+        return self.client.patch(f'/api/v1/workitem/{self.item.pk}/', data=json.dumps({'acumatica_case': value}), content_type='application/json')
+
+    def test_link_display_and_clear(self):
+        response = self.patch_case(self.case.pk)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['acumatica_case_number'], 'C001')
+        self.assertEqual(self.client.get('/api/v1/workitem/').json()['results'][0]['acumatica_case'], self.case.pk)
+        self.assertEqual(self.patch_case(None).status_code, 200)
+        self.item.refresh_from_db()
+        self.assertIsNone(self.item.acumatica_case_id)
+
+    def test_other_users_case_cannot_be_linked(self):
+        self.assertEqual(self.patch_case(self.other_case.pk).status_code, 400)
+        self.assertEqual(self.client.post('/api/v1/workitem/', {'title': 'Task', 'acumatica_case': self.other_case.pk}).status_code, 400)
+        self.assertEqual([case['id'] for case in self.client.get('/api/v1/acumatica/casesdb/').json()['cases']], [self.case.pk])
+
+    def test_deleting_case_keeps_task(self):
+        self.item.acumatica_case = self.case
+        self.item.save()
+        self.case.delete()
+        self.item.refresh_from_db()
+        self.assertIsNone(self.item.acumatica_case_id)
+
 class WorkItemDeleteTests(TestCase): 
     def setUp(self):
         self.client.post(data={'username':'Andrii', 'password':'Five234oaks!'}, path='/api/v1/auth/register/')

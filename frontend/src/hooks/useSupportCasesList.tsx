@@ -4,11 +4,11 @@ import type {SupportCases} from '../api/supportcases'
 import type {SupportCasesPar} from '../pages/SupportCasesPage'
 import { acumaticaConnect } from '../api/acumaticaEmployee'
 
-export function useSupportCasesList(props:SupportCasesPar) {
+export function useSupportCasesListInitial(props:SupportCasesPar) {
     const [casses,setCasses] = useState<SupportCases[]>([])
     const [casesLoading, setCasesLoading]= useState(false)
     const [casesErrors, setCasesErrors] = useState('')
-    const [refresh,setRefresh] = useState(0)
+    const [refresh1,setRefresh1] = useState(0)
 
     useEffect(() => {
         const controller = new AbortController()
@@ -37,7 +37,7 @@ export function useSupportCasesList(props:SupportCasesPar) {
         return (() => {
             controller.abort()
         })
-    }, [refresh])
+    }, [refresh1])
 
-    return {setRefresh, casses, casesLoading, casesErrors, acumaticaConnect}
+    return {setRefresh1, casses, casesLoading, casesErrors, acumaticaConnect}
 }

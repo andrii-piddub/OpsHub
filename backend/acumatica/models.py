@@ -1,4 +1,6 @@
 from django.db import models
+from accounts.models import User
+
 
 class SupportCases(models.Model):
     id = models.BigAutoField(primary_key=True)
@@ -27,7 +29,7 @@ class SupportCases(models.Model):
     status_code = models.CharField(max_length=10, blank=True)
     closed_at = models.DateTimeField(null=True, blank=True)
     acumatica_owner_ref = models.CharField(max_length=100,blank=True)
-
+    opshub_owner = models.ForeignKey(User, on_delete=models.SET_NULL, blank=True, null=True)
 
     def __str__(self):
-        return self.acumatica_uuid
+        return str(self.acumatica_uuid)

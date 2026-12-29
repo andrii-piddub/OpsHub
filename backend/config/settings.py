@@ -46,9 +46,7 @@ CSRF_TRUSTED_ORIGINS = [
 frontend_url = os.getenv("FRONTEND_URL")
 if frontend_url:
     CSRF_TRUSTED_ORIGINS.append(frontend_url)
-frontend_url = os.getenv("FRONTEND_URL")
-if frontend_url:
-    CSRF_TRUSTED_ORIGINS.append(frontend_url)
+
 if "RENDER" in os.environ:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True

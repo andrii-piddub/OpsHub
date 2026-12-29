@@ -9,6 +9,7 @@ export type DraftWorkItem = {
     draftStatus: WorkItemStatus;
     draftPriority: WorkItemPriority;
     draftDueDate:string | null;
+    draftAcumaticaCase: number | null;
 
 }
 
@@ -21,6 +22,7 @@ export function useWorkItemDraft(){
         draftStatus: 'OP',
         draftPriority: 'ME',
         draftDueDate: null,
+        draftAcumaticaCase: null,
     })
     
     function startEditing(item: WorkItem) {
@@ -32,7 +34,8 @@ export function useWorkItemDraft(){
             draftDescription: item.description,
             draftStatus: item.status,
             draftPriority: item.priority,
-            draftDueDate:item.due_date
+            draftDueDate:item.due_date,
+            draftAcumaticaCase: item.acumatica_case ?? null,
         }));
     
     }

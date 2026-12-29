@@ -2,6 +2,7 @@ import type { WorkItem } from '../api/workitems.ts'
 import type { WorkItemStatus, WorkItemPriority } from '../api/workitems.ts'
 import type { DraftWorkItem } from '../hooks/useWorkItemDraft.ts'
 import type { useWorkItemsList } from '../hooks/useWorkItemsList.ts'
+import LookupDialog from './LookupDialog'
 
 const statuses: { value: WorkItemStatus; label: string }[] = [
   { value: 'OP', label: 'Open' },
@@ -22,6 +23,8 @@ type WorkItemsTableProps = {
   updateDraft: (changes: Partial<Omit<DraftWorkItem, 'draftId'>>) => void
   workItemListManager: ReturnType<typeof useWorkItemsList>
   priorities: { value: WorkItemPriority; label: string }[]
+  handleErrors:(error: unknown,
+        signal?: AbortSignal) => Promise<void>;
 }
 
 function WorkItemsTable(props: WorkItemsTableProps) {
@@ -38,6 +41,8 @@ function WorkItemsTable(props: WorkItemsTableProps) {
           <col style={{ width: '92px' }} /> {/* Delete */}
           <col style={{ width: '150px' }} /> {/* Created */}
           <col style={{ width: '164px' }} /> {/* Deadline */}
+          <col style={{ width: '164px' }} /> {/* Acumatica Cases */}
+
         </colgroup>
 
         <thead>
@@ -51,6 +56,8 @@ function WorkItemsTable(props: WorkItemsTableProps) {
             <th scope="col">Delete</th>
             <th scope="col">Created</th>
             <th scope="col">Deadline</th>
+            <th scope="col">Acumatica Cases</th>
+
           </tr>
         </thead>
 
@@ -228,6 +235,9 @@ function WorkItemsTable(props: WorkItemsTableProps) {
                     '-'
                   )}
                 </td>
+                <td>  
+                  {isEditing ? <LookupDialog handleErrors={props.handleErrors} value={props.draft.draftAcumaticaCase} fallbackLabel={item.acumatica_case_number ?? null} disabled={fieldsDisabled} onChange={(value) => props.updateDraft({ draftAcumaticaCase: value })}/> : item.acumatica_case_number ?? '-'}
+                  </td>
               </tr>
             )
           })}

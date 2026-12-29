@@ -16,6 +16,7 @@ from django.utils import timezone
 from html import unescape
 from django.utils.html import strip_tags
 from .serializers import SupportCasesSerializer 
+from rest_framework import status
 
 def _case_value(case, field, default=None):
     value = (case.get(field) or {}).get("value")
@@ -178,6 +179,7 @@ def acumatica_cases(request):
             acumatica_uuid=case["id"],
             defaults={
                 "case_id": case["CaseID"]["value"],
+                "opshub_owner": request.user,
                 "business_account": _case_value(case, "BusinessAccount", ""),
                 "subject": _case_value(case, "Subject", ""),
                 "reason": _case_value(case, "Reason", ""),
@@ -203,8 +205,7 @@ def acumatica_cases(request):
                 "synced_at": timezone.now(),
             },
         )
-    saved_cases = SupportCases.objects.filter(owner_employee_name=request.user.acumatica_employee_name.strip(),
-)
+    saved_cases = SupportCases.objects.filter(opshub_owner=request.user)
 
     return Response({"cases": SupportCasesSerializer(saved_cases, many=True).data,
 })
@@ -276,3 +277,11 @@ def acumatica_employee(request):
         )
 
     return Response({"employees": employees})
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def acumatica_cases_from_db(request):
+    if request.method == "GET":
+        query_set = SupportCases.objects.filter(opshub_owner=request.user)
+        serializer = SupportCasesSerializer(query_set, many=True)
+        return Response({'cases':serializer.data}, status=status.HTTP_200_OK)

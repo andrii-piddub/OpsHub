@@ -38,7 +38,7 @@ export function useWorkItemMutations(props: WorkItemMutationParam) {
         setSavingItemId(itemId);
         const { today, range_seven_days } = getBusinessDateRange()
         try {
-            const updatedItem = await patchWorkitems(itemId, props.draftManager.draft.draftStatus, props.draftManager.draft.draftTitle, props.draftManager.draft.draftDescription, props.draftManager.draft.draftPriority, props.draftManager.draft.draftDueDate)
+            const updatedItem = await patchWorkitems(itemId, props.draftManager.draft.draftStatus, props.draftManager.draft.draftTitle, props.draftManager.draft.draftDescription, props.draftManager.draft.draftPriority, props.draftManager.draft.draftDueDate, props.draftManager.draft.draftAcumaticaCase)
 
             props.draftManager.cancelEditing()
             const matchesFilters = matchesDeadlineFilter({ item: updatedItem, deadlineFilter: props.deadlineFilter, today: today, range_seven_days: range_seven_days, topSelector: props.topSelector, prioritySelector: props.prioritySelector, searchValue: props.searchValue })

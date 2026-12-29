@@ -5,7 +5,7 @@
 // import type { User } from '../api/auth'
 
 import SupportCases from "../components/SupportCases";
-import { useSupportCasesList } from "../hooks/useSupportCasesList";
+import { useSupportCasesList } from "../hooks/useSupportCasesListFromDB"
 
 // import type { Dispatch, SetStateAction } from 'react'
 export type SupportCasesPar = {
