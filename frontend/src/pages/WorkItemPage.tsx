@@ -63,7 +63,7 @@ function WorkItemPage({ handleErrors }: WorkItemPageProps) {
   return (
     <main>
 
-      <p></p>
+      <header className="page-heading"><p className="page-eyebrow">Workspace</p><h1>Work items</h1><p>Find and manage your tasks.</p></header>
 
 
       <section className="workitem-filters" aria-label="Work item filters and sorting">
@@ -141,7 +141,7 @@ function WorkItemPage({ handleErrors }: WorkItemPageProps) {
         </fieldset>
       </section>
       {/* ===== Work items table ===== */}
-      <div>
+      <div className="work-items-table-region" role="region" aria-label="Work items table" tabIndex={0}>
         <WorkItemsTable savingItemId={mutationManager.savingItemId}
           onSaveAction={mutationManager.handleSaveAction} onDeleteWorkItem={mutationManager.handleDeleteWorkItem} deletingItemId={mutationManager.deletingItemId}
           draft={draftManager.draft} startEditing={draftManager.startEditing} cancelEditing={draftManager.cancelEditing} updateDraft={draftManager.updateDraft} workItemListManager={workItemListManager}

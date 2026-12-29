@@ -6,6 +6,7 @@ import type { SupportCasesPar } from '../pages/SupportCasesPage'
 import { acumaticaConnect } from '../api/acumaticaEmployee'
 
 export function useSupportCasesList(props: SupportCasesPar) {
+    const { handleErrors } = props
     const [casses, setCasses] = useState<SupportCases[]>([])
     const [casesLoading, setCasesLoading] = useState(false)
     const [casesErrors, setCasesErrors] = useState('')
@@ -23,7 +24,7 @@ export function useSupportCasesList(props: SupportCasesPar) {
 
         } catch (error) {
             if (controller.signal.aborted) return
-            await props.handleErrors(error, controller.signal)
+            await handleErrors(error, controller.signal)
             if (controller.signal.aborted) return
             setCasesErrors(
                 error instanceof Error ? error.message : 'Failed to load message',
@@ -46,7 +47,7 @@ export function useSupportCasesList(props: SupportCasesPar) {
 
             } catch (error) {
                 if (controller.signal.aborted) return
-                await props.handleErrors(error, controller.signal)
+                await handleErrors(error, controller.signal)
                 if (controller.signal.aborted) return
                 setCasesErrors(
                     error instanceof Error ? error.message : 'Failed to load message',
@@ -61,7 +62,8 @@ export function useSupportCasesList(props: SupportCasesPar) {
         return (() => {
             controller.abort()
         })
-    }, [refresh])
+    }, [refresh, handleErrors])
 
     return { setRefresh, casses, casesLoading, casesErrors, acumaticaConnect, checkSupportCasses }
 }
+

@@ -25,10 +25,11 @@ export default function LookupDialog({ value, fallbackLabel, disabled, onChange,
 
   return (
     <>
-      <button type="button" disabled={disabled} onClick={() => dialog.current?.showModal()}>
+      <button className="btn lookup-trigger" type="button" disabled={disabled} onClick={() => dialog.current?.showModal()}>
         {label}
       </button>
-      <dialog ref={dialog} aria-label="Choose support case">
+      <dialog className="lookup-dialog" ref={dialog} aria-label="Choose support case">
+        <h2>Choose support case</h2>
         <input aria-label="Search by case number or subject" placeholder="Case number or subject"
           value={query} onChange={event => setQuery(event.target.value)} />
         {casesLoading && <p>Loading support cases...</p>}
@@ -37,13 +38,15 @@ export default function LookupDialog({ value, fallbackLabel, disabled, onChange,
         <ul>
           {matches.map(item => (
             <li key={item.id}>
-              <button type="button" onClick={() => choose(item.id)}>{item.case_id}</button>
+              <button className="link-button" type="button" onClick={() => choose(item.id)}>{item.case_id}</button>
               {' '}{item.subject}
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => choose(null)}>Clear selection</button>
-        <button type="button" onClick={() => dialog.current?.close()}>Close</button>
+        <div className="lookup-actions">
+          <button className="btn" type="button" onClick={() => choose(null)}>Clear selection</button>
+          <button className="btn btn-save" type="button" onClick={() => dialog.current?.close()}>Close</button>
+        </div>
       </dialog>
     </>
   )

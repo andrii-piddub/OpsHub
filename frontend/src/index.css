@@ -399,17 +399,6 @@ main>div:has(table) {
   text-align: left;
 }
 
-/* Override the fixed colgroup widths so all nine columns fit the container. */
-.work-table col:nth-child(1) { width: 5% !important; }
-.work-table col:nth-child(2) { width: 15% !important; }
-.work-table col:nth-child(3) { width: 19% !important; }
-.work-table col:nth-child(4) { width: 10% !important; }
-.work-table col:nth-child(5) { width: 12% !important; }
-.work-table col:nth-child(6) { width: 10% !important; }
-.work-table col:nth-child(7) { width: 9% !important; }
-.work-table col:nth-child(8) { width: 10% !important; }
-.work-table col:nth-child(9) { width: 10% !important; }
-
 .work-table th,
 .work-table td {
   padding: 12px 10px;
@@ -1232,4 +1221,105 @@ dl.market-overview-rates-indixes[hidden] {
 .link-button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 3px;
+}
+
+/* Workspace pages */
+.main-workspace { flex: 1; }
+.page-section { width: 100%; min-width: 0; }
+.page-heading { width: 100%; margin-bottom: 24px; }
+.page-heading .page-eyebrow {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.page-heading h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.75rem, 3vw, 2.4rem);
+  line-height: 1.15;
+}
+.page-heading > p:last-child { color: var(--muted); font-size: .9375rem; }
+.app-layout .workitem-form {
+  width: min(100%, 720px);
+  max-width: 720px;
+  margin-top: 0;
+  padding: clamp(20px, 3vw, 32px);
+  gap: 8px;
+  background: var(--surface);
+  box-shadow: 0 5px 24px rgb(24 33 47 / 3%);
+}
+.workitem-form label { margin-top: 12px; font-size: .875rem; font-weight: 600; }
+.workitem-form label:first-child { margin-top: 0; }
+.workitem-form :is(input, select, textarea) {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border-color: #cbd3db;
+}
+.workitem-form textarea { min-height: 120px; }
+.workitem-form :is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  outline-offset: 1px;
+}
+.workitem-form button[type='submit'],
+.workitem-form button[type='button'] { min-height: 44px; margin-top: 16px; border-radius: 8px; }
+.workitem-form button[type='button'] {
+  margin-top: 0;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.field-hint { color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.form-message {
+  width: min(100%, 720px);
+  margin-top: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+  font-size: .875rem;
+}
+.form-message--error { color: var(--danger); background: #fff4f2; border-color: #f1c9c3; }
+.form-message--success { color: #17603a; background: #edf9f1; border-color: #bee4cb; }
+.form-message a { color: inherit; font-weight: 700; }
+.form-connect { margin-top: 12px; min-height: 44px; }
+.support-cases-table-wrap { overflow: hidden; }
+.support-cases-toolbar .btn { min-height: 40px; padding-inline: 14px; }
+.toolbar-error { flex-basis: 100%; color: var(--danger); font-size: .875rem; overflow-wrap: anywhere; }
+.work-table td.table-empty { padding: 28px 16px; color: var(--muted); font-weight: 400; white-space: normal; }
+.work-items-table-region { overflow-x: auto; border-radius: 10px; }
+.work-items-table-region .work-table { min-width: 1300px; }
+.lookup-trigger { min-height: 36px; }
+.lookup-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-height: min(700px, calc(100svh - 32px));
+  padding: 24px;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 56px rgb(0 0 0 / 22%);
+}
+.lookup-dialog::backdrop { background: rgb(10 20 19 / 55%); }
+.lookup-dialog h2 { margin: 0 0 16px; font-size: 1.25rem; }
+.lookup-dialog input { width: 100%; min-height: 44px; }
+.lookup-dialog ul { max-height: 300px; margin: 16px 0; padding: 0; overflow-y: auto; list-style: none; }
+.lookup-dialog li { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.lookup-dialog li button { color: var(--accent); font-weight: 700; }
+.lookup-dialog > p { margin-top: 12px; color: var(--muted); }
+.lookup-dialog > p[role='alert'] { color: var(--danger); }
+.lookup-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.lookup-actions .btn { min-height: 40px; }
+
+@media (max-width: 640px) {
+  .page-heading { margin-bottom: 20px; }
+  .page-heading h1 { font-size: 1.75rem; }
+  .app-layout .workitem-form { padding: 20px; }
+  .support-cases-toolbar .btn { flex: 1 1 auto; }
+  .market-overview-rates, .market-overview-rates-indixes { gap: 6px; }
+  .market-overview-rates dd, .market-overview-rates-indixes dd { font-size: 1rem; }
 }

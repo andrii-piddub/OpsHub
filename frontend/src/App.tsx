@@ -118,7 +118,7 @@ function App() {
           <Route path="/workitem/create" element={<CreateWorkitem handleErrors={handleErrors}/>} />
           <Route path="/settings" element={<Settings handleErrors={handleErrors} user={user} setUser={setUser}/>} />
           <Route path="/supportcases" element={<SupportCasePage  handleErrors={handleErrors}/>} />
-          <Route path="/supportcases" element={<CreateSupportCase />} />
+          <Route path="/supportcases/create" element={<CreateSupportCase handleErrors={handleErrors} />} />
 
 
 
@@ -135,3 +135,4 @@ function App() {
 }
 
 export default App
+

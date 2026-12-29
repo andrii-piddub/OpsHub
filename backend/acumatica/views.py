@@ -49,6 +49,7 @@ def acumatica_callback(request):
     routes = {
     "settings": "/settings/",
     "supportcases": "/supportcases/",
+    "createcase": "/supportcases/create/",
 }
 
 
@@ -107,7 +108,7 @@ def acumatica_callback(request):
         "expires_at": time.time() + int(tokens.get("expires_in", 0)),
     }
     return redirect(
-    f"http://localhost:5173{routes.get(return_to, '/settings/')}"
+    f"{settings.FRONTEND_URL.rstrip('/')}{routes.get(return_to, '/settings/')}"
 )
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
@@ -252,8 +253,8 @@ def acumatica_employee(request):
 
             
         )
-        print("Acumatica status:", response.status_code)    
-        print("Acumatica body:", response.text)
+
+
     except requests.RequestException:
         return Response(
             {"error": "Не вдалося з’єднатися з Acumatica."},
@@ -285,3 +286,59 @@ def acumatica_cases_from_db(request):
         query_set = SupportCases.objects.filter(opshub_owner=request.user)
         serializer = SupportCasesSerializer(query_set, many=True)
         return Response({'cases':serializer.data}, status=status.HTTP_200_OK)
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def create_acumatica_case(request):
+    from uuid import UUID
+    from django.db import DatabaseError
+    from .serializers import CreateCaseSerializer
+
+    serializer = CreateCaseSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    access_token = request.session.get("acumatica_tokens", {}).get("access_token")
+    if not access_token:
+        return Response({"code": "acumatica_auth_required", "error": "Connect to Acumatica first."}, status=401)
+
+    values = serializer.validated_data
+    fields = {"subject": "Subject", "contact_id": "ContactID", "description": "Description", "business_account": "BusinessAccount", "case_class": "ClassID"}
+    payload = {remote: {"value": values[key]} for key, remote in fields.items() if values.get(key)}
+    url = f"{settings.ACUMATICA_BASE_URL.rstrip('/')}/entity/{settings.ACUMATICA_ENDPOINT_NAME}/{settings.ACUMATICA_ENDPOINT_VERSION}/Case"
+    try:
+        response = requests.put(url, json=payload, params={"$select": "CaseID,Subject"},
+                                headers={"Authorization": f"Bearer {access_token}", "Accept": "application/json", "If-None-Match": "*"}, timeout=30)
+    except requests.RequestException:
+        return Response({"error": "Could not confirm whether Acumatica created the case. Check Acumatica before trying again."}, status=502)
+    if response.status_code == 401:
+        return Response({"code": "acumatica_auth_required", "error": "The Acumatica session has expired. Connect again."}, status=401)
+    if not 200 <= response.status_code < 300:
+        if response.status_code in (400, 422):
+            try:
+                detail = response.json().get("message") or response.json().get("error")
+            except (ValueError, AttributeError):
+                detail = None
+            return Response({"error": detail if isinstance(detail, str) else "Acumatica rejected the case data. Check the fields and try again."}, status=400)
+        message = "Could not confirm whether Acumatica created the case. Check Acumatica before trying again." if response.status_code >= 500 else "Acumatica rejected the request."
+        return Response({"error": message, "upstream_status": response.status_code}, status=502)
+    try:
+        case = response.json()
+        case_uuid = UUID(case["id"])
+        case_id = _case_value(case, "CaseID")
+        if not isinstance(case_id, str) or not case_id.strip():
+            raise ValueError("Missing case ID")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return Response({"error": "Acumatica accepted the request but did not return the case ID. Check Acumatica before trying again."}, status=502)
+    try:
+        saved_case, created = SupportCases.objects.get_or_create(
+        acumatica_uuid=case_uuid,
+        defaults={"case_id": case_id, "subject": values["subject"], "description": values.get("description", ""),
+                  "business_account": values.get("business_account", ""), "case_class": values.get("case_class", ""), "contact_id": values["contact_id"],
+                  "opshub_owner": request.user, "synced_at": timezone.now()},
+    )
+    except DatabaseError:
+        return Response({"error": "The case was created in Acumatica but could not be saved locally. Check Acumatica before trying again."}, status=502)
+    if not created and saved_case.opshub_owner_id != request.user.id:
+        return Response({"error": "The case was created in Acumatica but could not be saved locally. Check Acumatica before trying again."}, status=502)
+    return Response(SupportCasesSerializer(saved_case).data, status=201)
+
+

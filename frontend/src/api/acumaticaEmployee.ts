@@ -8,7 +8,7 @@ export type AcumaticaEmployee = {
 
 export function acumaticaConnect(source:string): void {
     window.location.assign(
-        `http://localhost:8000/api/v1/acumatica/connect/?return_to=${encodeURIComponent(source)}`
+        `/api/v1/acumatica/connect/?return_to=${encodeURIComponent(source)}`
     )   
 }
 
@@ -24,3 +24,4 @@ export async function getAcumaticaEmployee({ acumaticaEmployeeID }: AcumaticaEmp
     }
     return (await response.json())
 }
+

@@ -12,11 +12,12 @@ export type SettingsPar = {
 }
 export function Settings({ handleErrors, user, setUser }: SettingsPar) {
     const settingsManager = useSettings(handleErrors)
-    return (<>
+    return (<section className="page-section">
+        <header className="page-heading"><p className="page-eyebrow">Workspace</p><h1>Settings</h1><p>Connect your Acumatica employee to your account.</p></header>
         <SettingsForm settingsManager={settingsManager} user={user} />
         {settingsManager.displayName &&
             <AcumaticaEmployeeDialog displayName={settingsManager.displayName} employeeId={settingsManager.employeeID}
                 closeEmployeeDialog={settingsManager.closeEmployeeDialog} setUser={setUser}/>
         }
-    </>)
+    </section>)
 }

@@ -1,3 +1,4 @@
+import { getCsrfToken } from './auth'
 import {ApiErrors} from './ApiError'
 export type SupportCases={
     id:number,
@@ -34,7 +35,8 @@ export async function getSupportCases(signal: AbortSignal): Promise<SupportCases
  
   const response = await fetch(url, { signal })
   if (!response.ok) {
-    throw new ApiErrors(`Request failed: ${response.status}`,response.status )
+    const data = await response.json().catch(() => ({}))
+    throw new ApiErrors(data.error ?? `Request failed: ${response.status}`, response.status, data.code)
   }
   return (await response.json()) as SupportCasesResponse
 }
@@ -45,7 +47,31 @@ export async function getSupportCasesfromDB (signal: AbortSignal): Promise<Suppo
  
   const response = await fetch(url, { signal })
   if (!response.ok) {
-    throw new ApiErrors(`Request failed: ${response.status}`,response.status )
+    const data = await response.json().catch(() => ({}))
+    throw new ApiErrors(data.error ?? `Request failed: ${response.status}`, response.status, data.code)
   }
   return (await response.json()) as SupportCasesResponse
 }
+
+export type NewSupportCase = {
+  subject: string
+  contact_id: number
+  description: string
+  business_account: string
+  case_class: string
+}
+
+export async function createSupportCase(data: NewSupportCase): Promise<SupportCases> {
+  const response = await fetch('/api/v1/acumatica/cases/create/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrfToken() ?? '' },
+    body: JSON.stringify(data),
+  })
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    throw new ApiErrors(body.error ?? `Request failed: ${response.status}`, response.status, body.code)
+  }
+  return response.json() as Promise<SupportCases>
+}
+
+

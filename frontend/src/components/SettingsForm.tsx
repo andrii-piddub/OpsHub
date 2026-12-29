@@ -27,7 +27,7 @@ export function SettingsForm({ settingsManager, user }: SettingsFormProps) {
           settingsManager.setAcumaticaEmployeeID(e.target.value)
         }}
       />
-      {user?.acumatica_employee_name  && (<p>Your Acumatica Display Name{user.acumatica_employee_name}</p>)}
+      {user?.acumatica_employee_name  && (<p className="field-hint">Your Acumatica display name: {user.acumatica_employee_name}</p>)}
       {user?.acumatica_employee_id  && (<p>Your Acumatica Employee ID {user.acumatica_employee_id}</p>)}
 
       <button
@@ -37,7 +37,7 @@ export function SettingsForm({ settingsManager, user }: SettingsFormProps) {
         Find Employee in Acumatica
       </button>
         {settingsManager.error && (
-          <p role="alert">{settingsManager.error}</p>
+        <p className="form-message form-message--error" role="alert">{settingsManager.error}</p>
         )}
 
       <button

@@ -3,7 +3,8 @@ import {useWorkItemStats} from '../hooks/useWorkItemStats'
 
 function WorkItemDashboard(props:WorkItemStatsParams) {
     const dashboardManager = useWorkItemStats(props)
-    return (<>
+    return (<section className="page-section">
+        <header className="page-heading"><p className="page-eyebrow">Workspace</p><h1>Dashboard</h1><p>An overview of your work items.</p></header>
         <div className="wrapper">
             <div className="rectangle1">
                 <label className="label">Total</label>
@@ -33,7 +34,7 @@ function WorkItemDashboard(props:WorkItemStatsParams) {
         </div>
         {dashboardManager.dashboardErrors && <p role="alert">Error: {dashboardManager.dashboardErrors}</p>}
               {dashboardManager.dashboardLoading && <p>Loading dashboard stats</p>}
-    </>)
+    </section>)
 }
 
 export default WorkItemDashboard

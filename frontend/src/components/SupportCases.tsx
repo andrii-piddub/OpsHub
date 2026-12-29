@@ -29,26 +29,31 @@ export function SupportCases(props: SupportCasesPar) {
   const { casses, casesLoading, casesErrors,  checkSupportCasses } = props.supportCasesManager
   // const {setRefresh1}=props.supportCasesManagerInitial
   return (
+    <section className="page-section">
+      <header className="page-heading">
+        <p className="page-eyebrow">Acumatica</p>
+        <h1>Support cases</h1>
+        <p>View your cases and sync the latest updates from Acumatica.</p>
+      </header>
     <div className="table-wrap support-cases-table-wrap">
       <div className="support-cases-toolbar">
         <button
           type="button"
           className="btn btn-save"
-          hidden = {casesLoading}
           disabled={casesLoading}
           onClick={checkSupportCasses}
         >
-           Sync with Acumatica
+           {casesLoading ? 'Loading...' : 'Sync with Acumatica'}
         </button>
         <button
           type="button"
-          // disabled={settingsManager.errorCode !== 'acumatica_auth_required'}
+          className="btn"
           onClick={() => { props.supportCasesManager.acumaticaConnect("supportcases") }}
-          hidden = {!casesLoading}
+          
         >
           Connect to Acumatica
         </button>
-        {casesErrors && <span role="alert">{casesErrors}</span>}
+        {casesErrors && <span className="toolbar-error" role="alert">{casesErrors}</span>}
       </div>
       <div className="support-cases-scroll" role="region" aria-label="Support cases table" tabIndex={0}>
         <table className="work-table support-cases-table">
@@ -82,6 +87,9 @@ export function SupportCases(props: SupportCasesPar) {
 
 
           <tbody>
+            {casses.length === 0 && !casesLoading && !casesErrors && (
+              <tr><td className="table-empty" colSpan={20}>No support cases yet. Sync with Acumatica to load your cases.</td></tr>
+            )}
             {casses.map((item) => {
 
 
@@ -115,9 +123,11 @@ export function SupportCases(props: SupportCasesPar) {
         </table>
       </div>
     </div>
+    </section>
   )
 
 }
 
 
 export default SupportCases
+

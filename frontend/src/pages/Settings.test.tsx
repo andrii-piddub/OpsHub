@@ -18,7 +18,7 @@ test('submits the entered employee ID and displays an Acumatica authorization er
   const handleErrors = vi.fn(async () => {})
 
   render(<Settings handleErrors={handleErrors} user={null} setUser={vi.fn()} />)
-  fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'EMP001' } })
+  fireEvent.change(screen.getByLabelText('Acumatica Employee ID'), { target: { value: 'EMP001' } })
   fireEvent.click(screen.getByRole('button', { name: 'Find Employee in Acumatica' }))
 
   expect((await screen.findByRole('alert')).textContent).toBe('Request failed: 401')
@@ -29,3 +29,4 @@ test('submits the entered employee ID and displays an Acumatica authorization er
   expect(options).toEqual({ credentials: 'include' })
   expect(handleErrors).toHaveBeenCalledTimes(1)
 })
+
